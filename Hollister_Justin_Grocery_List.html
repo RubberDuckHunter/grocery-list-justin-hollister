@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Grocery List App</title>
+  <!-- Bootstrap CSS via CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Vue 3 via CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body class="bg-light">
+  <div id="app" class="container py-5">
+    <h1 class="text-center mb-4">My Grocery List</h1>
+
+    <!-- Input Form -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <input v-model="newItem" 
+                   type="text" 
+                   class="form-control" 
+                   placeholder="Enter grocery item">
+          </div>
+          <div class="col-md-3">
+            <input v-model.number="newQuantity" 
+                   type="number" 
+                   class="form-control" 
+                   placeholder="Quantity" 
+                   min="1">
+          </div>
+          <div class="col-md-3 d-grid">
+            <button @click="addItem" class="btn btn-primary">Add Item</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grocery List -->
+    <ul class="list-group shadow-sm">
+      <li v-for="(item, index) in items" :key="index" 
+          class="list-group-item d-flex align-items-center justify-content-between">
+        
+        <div>
+          <input type="checkbox" v-model="item.done" class="form-check-input me-2">
+          <span :class="{ 'text-decoration-line-through text-muted': item.done }">
+            {{ item.name }} (x{{ item.quantity }})
+          </span>
+        </div>
+
+        <button @click="removeItem(index)" class="btn btn-danger btn-sm">Delete</button>
+      </li>
+    </ul>
+
+    <!-- Empty State -->
+    <p v-if="items.length === 0" class="text-center text-muted mt-3">No items yet.</p>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          newItem: '',
+          newQuantity: 1,
+          items: []
+        }
+      },
+      methods: {
+        addItem() {
+          if (this.newItem.trim() !== '' && this.newQuantity > 0) {
+            this.items.push({
+              name: this.newItem.trim(),
+              quantity: this.newQuantity,
+              done: false
+            });
+            this.newItem = '';
+            this.newQuantity = 1;
+          }
+        },
+        removeItem(index) {
+          this.items.splice(index, 1);
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
